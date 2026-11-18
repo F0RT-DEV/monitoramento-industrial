@@ -1,0 +1,40 @@
+import type { AlertLevel, OperationalStatus, SensorType } from '../api/types'
+
+
+export const LEVEL_LABEL: Record<AlertLevel, string> = {
+  normal: 'Normal',
+  warning: 'Atenção',
+  critical: 'Crítico',
+}
+
+export const STATUS_LABEL: Record<OperationalStatus, string> = {
+  running: 'Em operação',
+  stopped: 'Parada',
+  maintenance: 'Em manutenção',
+}
+
+export const SENSOR_LABEL: Record<SensorType, string> = {
+  temperature: 'Temperatura',
+  vibration: 'Vibração',
+}
+
+
+export function formatValue(value: number): string {
+  return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+}
+
+
+export function timeAgo(isoDate: string): string {
+  const seconds = Math.max(0, Math.round((Date.now() - new Date(isoDate).getTime()) / 1000))
+
+  if (seconds < 60) return 'agora'
+
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `há ${minutes} min`
+
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `há ${hours} h`
+
+  const days = Math.floor(hours / 24)
+  return days === 1 ? 'há 1 dia' : `há ${days} dias`
+}
