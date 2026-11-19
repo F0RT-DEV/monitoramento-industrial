@@ -1,5 +1,4 @@
-import type { AlertLevel, OperationalStatus, SensorType } from '../api/types'
-
+import type { AlertLevel, OperationalStatus, Rule, SensorType } from '../api/types'
 
 export const LEVEL_LABEL: Record<AlertLevel, string> = {
   normal: 'Normal',
@@ -23,7 +22,6 @@ export function formatValue(value: number): string {
   return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
 }
 
-
 export function timeAgo(isoDate: string): string {
   const seconds = Math.max(0, Math.round((Date.now() - new Date(isoDate).getTime()) / 1000))
 
@@ -37,4 +35,13 @@ export function timeAgo(isoDate: string): string {
 
   const days = Math.floor(hours / 24)
   return days === 1 ? 'há 1 dia' : `há ${days} dias`
+}
+
+export function formatRule(rule: Rule, unit: string): string {
+  const direction = rule.operator === '>' ? 'acima de' : 'abaixo de'
+  return `${direction} ${formatValue(rule.threshold)} ${unit}`
+}
+
+export function formatDateTime(isoDate: string): string {
+  return new Date(isoDate).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 }

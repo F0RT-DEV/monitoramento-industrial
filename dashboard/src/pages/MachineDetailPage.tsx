@@ -1,0 +1,113 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { ApiError } from '../api/http'
+import { getMachine } from '../api/api'
+import type { MachineDetail } from '../api/types'
+import { LevelBadge } from '../components/LevelBadge'
+import { SensorPanel } from '../components/SensorPanel'
+import { STATUS_LABEL, formatDateTime } from '../lib/format'
+
+function BackLink() {
+  return (
+    <Link to="/" className="text-sm text-sky-400 hover:text-sky-300">
+      ← Voltar para as máquinas
+    </Link>
+  )
+}
+
+export function MachineDetailPage() {
+  const { id } = useParams()
+  const machineId = Number(id)
+  const validId = Number.isInteger(machineId) && machineId > 0
+
+  // Guarda o resultado junto com o id a que ele pertence.
+  // Enquanto o resultado guardado não for deste id, a tela está carregando.
+  const [result, setResult] = useState<{
+    id: number
+    machine: MachineDetail | null
+    error: string | null
+  } | null>(null)
+
+  useEffect(() => {
+    if (!validId) return
+
+    let cancelled = false // evita gravar resposta antiga se o id mudar no meio
+
+    getMachine(machineId)
+      .then((machine) => {
+        if (!cancelled) setResult({ id: machineId, machine, error: null })
+      })
+      .catch((err: Error) => {
+        if (cancelled) return
+        const notFound = err instanceof ApiError && err.code === 'MACHINE_NOT_FOUND'
+        setResult({
+          id: machineId,
+          machine: null,
+          error: notFound ? 'Máquina não encontrada.' : err.message,
+        })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [machineId, validId])
+
+  const loading = validId && result?.id !== machineId
+  const machine = result?.id === machineId ? result.machine : null
+  const error = result?.id === machineId ? result.error : null
+
+  if (!validId) {
+    return (
+      <>
+        <BackLink />
+        <p className="mt-4 text-red-400">Máquina não encontrada.</p>
+      </>
+    )
+  }
+
+  if (loading) {
+    return <p className="text-slate-400">Carregando máquina...</p>
+  }
+
+  if (error || machine === null) {
+    return (
+      <>
+        <BackLink />
+        <p className="mt-4 text-red-400">{error ?? 'Máquina não encontrada.'}</p>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <BackLink />
+
+      <header className="mt-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold">{machine.name}</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            {machine.sector ?? 'Sem setor'} · {STATUS_LABEL[machine.operationalStatus]} · cadastrada
+            em {formatDateTime(machine.createdAt)}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-slate-300">
+            {machine.openAlerts === 0
+              ? 'Nenhum alerta aberto'
+              : machine.openAlerts === 1
+                ? '1 alerta aberto'
+                : `${machine.openAlerts} alertas abertos`}
+          </span>
+          <LevelBadge level={machine.alertLevel} />
+        </div>
+      </header>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        {machine.sensors.map((sensor) => (
+          <SensorPanel key={sensor.id} sensor={sensor} />
+        ))}
+      </div>
+    </>
+  )
+}
