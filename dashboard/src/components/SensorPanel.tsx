@@ -1,10 +1,37 @@
-import type { SensorWithRules } from '../api/types'
+import { useEffect, useState } from 'react'
+import { getReadings } from '../api/api'
+import type { Reading, SensorWithRules } from '../api/types'
 import { SENSOR_LABEL, formatDateTime, formatRule, formatValue, timeAgo } from '../lib/format'
+import { ReadingsChart } from './ReadingsChart'
 
 const SEVERITY_LABEL = { warning: 'Atenção', critical: 'Crítico' }
 const SEVERITY_DOT = { warning: 'bg-amber-400', critical: 'bg-red-400' }
 
+// Quantas leituras o gráfico busca. A API aceita no máximo 1000.
+const CHART_LIMIT = 100
+
 export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
+  const [readings, setReadings] = useState<Reading[] | null>(null)
+  const [readingsError, setReadingsError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    getReadings({ sensorId: sensor.id, limit: CHART_LIMIT })
+      .then((response) => {
+        if (!cancelled) setReadings(response.data)
+      })
+      .catch((error: Error) => {
+        if (cancelled) return
+        setReadings([])
+        setReadingsError(error.message)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [sensor.id])
+
   return (
     <section className="rounded-xl border border-slate-700 bg-slate-800 p-4">
       <h3 className="text-sm font-medium text-slate-400">{SENSOR_LABEL[sensor.type]}</h3>
@@ -25,6 +52,20 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
           </span>
         </p>
       )}
+
+      <h4 className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">
+        Leituras recentes
+      </h4>
+
+      <div className="mt-2">
+        {readingsError !== null ? (
+          <p className="text-sm text-red-400">Erro ao carregar leituras: {readingsError}</p>
+        ) : readings === null ? (
+          <p className="text-sm text-slate-500">Carregando leituras...</p>
+        ) : (
+          <ReadingsChart readings={readings} rules={sensor.rules} unit={sensor.unit} />
+        )}
+      </div>
 
       <h4 className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">
         Limites
