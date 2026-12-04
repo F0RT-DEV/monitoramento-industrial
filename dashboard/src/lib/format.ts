@@ -1,4 +1,11 @@
-import type { AlertLevel, OperationalStatus, Rule, SensorType } from '../api/types'
+import type {
+  AlertLevel,
+  AlertStatus,
+  OperationalStatus,
+  Rule,
+  SensorType,
+  Severity,
+} from '../api/types'
 
 export const LEVEL_LABEL: Record<AlertLevel, string> = {
   normal: 'Normal',
@@ -17,6 +24,15 @@ export const SENSOR_LABEL: Record<SensorType, string> = {
   vibration: 'Vibração',
 }
 
+export const SEVERITY_LABEL: Record<Severity, string> = {
+  warning: 'Atenção',
+  critical: 'Crítico',
+}
+
+export const ALERT_STATUS_LABEL: Record<AlertStatus, string> = {
+  open: 'Aberto',
+  acknowledged: 'Reconhecido',
+}
 
 export function formatValue(value: number): string {
   return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
@@ -37,7 +53,7 @@ export function timeAgo(isoDate: string): string {
   return days === 1 ? 'há 1 dia' : `há ${days} dias`
 }
 
-export function formatRule(rule: Rule, unit: string): string {
+export function formatRule(rule: Pick<Rule, 'operator' | 'threshold'>, unit: string): string {
   const direction = rule.operator === '>' ? 'acima de' : 'abaixo de'
   return `${direction} ${formatValue(rule.threshold)} ${unit}`
 }
@@ -46,10 +62,12 @@ export function formatDateTime(isoDate: string): string {
   return new Date(isoDate).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 }
 
+// Só a hora, para os rótulos do eixo do tempo no gráfico.
 export function formatClock(date: Date): string {
   return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
+// Dia e hora, para o tooltip e para intervalos maiores que um dia.
 export function formatShortDateTime(date: Date): string {
   return date.toLocaleString('pt-BR', {
     day: '2-digit',

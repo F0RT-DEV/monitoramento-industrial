@@ -1,20 +1,38 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { BrowserRouter, NavLink, Route, Routes } from 'react-router'
+import { AlertsPage } from './pages/AlertsPage'
 import { MachineDetailPage } from './pages/MachineDetailPage'
 import { MachinesPage } from './pages/MachinesPage'
+
+function navLinkClass({ isActive }: { isActive: boolean }) {
+  return `rounded-md px-3 py-2 text-sm font-medium transition ${
+    isActive
+      ? 'bg-slate-800 text-slate-100'
+      : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
+  }`
+}
 
 function App() {
   return (
     <BrowserRouter>
       <main className="min-h-screen bg-slate-900 text-slate-100">
         <div className="mx-auto max-w-6xl p-6">
-          <Link to="/" className="text-2xl font-bold">
-            Plataforma de Monitoramento Industrial
-          </Link>
-          <p className="mb-6 mt-1 text-slate-400">Máquinas monitoradas</p>
+          <header className="mb-6">
+            <h1 className="text-2xl font-bold">Plataforma de Monitoramento Industrial</h1>
+
+            <nav className="mt-4 flex gap-2" aria-label="Navegação principal">
+              <NavLink to="/" end className={navLinkClass}>
+                Máquinas
+              </NavLink>
+              <NavLink to="/alerts" className={navLinkClass}>
+                Alertas
+              </NavLink>
+            </nav>
+          </header>
 
           <Routes>
             <Route path="/" element={<MachinesPage />} />
             <Route path="/machines/:id" element={<MachineDetailPage />} />
+            <Route path="/alerts" element={<AlertsPage />} />
             <Route path="*" element={<p className="text-slate-400">Página não encontrada.</p>} />
           </Routes>
         </div>
