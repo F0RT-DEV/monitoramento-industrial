@@ -7,17 +7,30 @@ import { ReadingsChart } from './ReadingsChart'
 const SEVERITY_LABEL = { warning: 'Atenção', critical: 'Crítico' }
 const SEVERITY_DOT = { warning: 'bg-amber-400', critical: 'bg-red-400' }
 
-// Quantas leituras o gráfico busca. A API aceita no máximo 1000.
-const CHART_LIMIT = 100
+const PERIODS = [
+  { label: '15 min', hours: 0.25 },
+  { label: '1 h', hours: 1 },
+  { label: '6 h', hours: 6 },
+  { label: '24 h', hours: 24 },
+] as const
+
+const CHART_LIMIT = 1000
 
 export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
+  const [periodHours, setPeriodHours] = useState(24)
   const [readings, setReadings] = useState<Reading[] | null>(null)
   const [readingsError, setReadingsError] = useState<string | null>(null)
+  const [loadingReadings, setLoadingReadings] = useState(true)
 
   useEffect(() => {
     let cancelled = false
 
-    getReadings({ sensorId: sensor.id, limit: CHART_LIMIT })
+    setLoadingReadings(true)
+    setReadingsError(null)
+
+    const from = new Date(Date.now() - periodHours * 60 * 60 * 1000).toISOString()
+
+    getReadings({ sensorId: sensor.id, from, limit: CHART_LIMIT })
       .then((response) => {
         if (!cancelled) setReadings(response.data)
       })
@@ -26,11 +39,14 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
         setReadings([])
         setReadingsError(error.message)
       })
+      .finally(() => {
+        if (!cancelled) setLoadingReadings(false)
+      })
 
     return () => {
       cancelled = true
     }
-  }, [sensor.id])
+  }, [sensor.id, periodHours])
 
   return (
     <section className="rounded-xl border border-slate-700 bg-slate-800 p-4">
@@ -53,17 +69,40 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
         </p>
       )}
 
-      <h4 className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">
-        Leituras recentes
-      </h4>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Leituras recentes
+        </h4>
+
+        <div className="flex gap-1" aria-label="Período do gráfico">
+          {PERIODS.map((period) => {
+            const active = period.hours === periodHours
+            return (
+              <button
+                key={period.label}
+                type="button"
+                onClick={() => setPeriodHours(period.hours)}
+                className={`rounded px-2 py-1 text-xs font-medium transition ${
+                  active
+                    ? 'bg-sky-500/20 text-sky-300'
+                    : 'text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+                }`}
+                aria-pressed={active}
+              >
+                {period.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
 
       <div className="mt-2">
         {readingsError !== null ? (
           <p className="text-sm text-red-400">Erro ao carregar leituras: {readingsError}</p>
-        ) : readings === null ? (
+        ) : loadingReadings ? (
           <p className="text-sm text-slate-500">Carregando leituras...</p>
         ) : (
-          <ReadingsChart readings={readings} rules={sensor.rules} unit={sensor.unit} />
+          <ReadingsChart readings={readings ?? []} rules={sensor.rules} unit={sensor.unit} />
         )}
       </div>
 
