@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { getAlerts } from '../api/api'
+import { acknowledgeAlert, getAlerts } from '../api/api'
 import type { Alert, AlertStatus } from '../api/types'
 import {
   ALERT_STATUS_LABEL,
@@ -36,12 +36,15 @@ export function AlertsPage() {
   const [alerts, setAlerts] = useState<Alert[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [ackingId, setAckingId] = useState<number | null>(null)
+  const [ackError, setAckError] = useState<{ id: number; message: string } | null>(null)
 
   useEffect(() => {
     let cancelled = false
 
     setLoading(true)
     setError(null)
+    setAckError(null)
 
     getAlerts({ status, limit: 200 })
       .then((response) => {
@@ -58,6 +61,29 @@ export function AlertsPage() {
       cancelled = true
     }
   }, [status])
+
+  async function handleAcknowledge(id: number) {
+    setAckingId(id)
+    setAckError(null)
+
+    try {
+      const updated = await acknowledgeAlert(id)
+
+      setAlerts((current) => {
+        // Na aba "Abertos", um alerta reconhecido não pertence mais à lista.
+        if (status === 'open') {
+          return current.filter((alert) => alert.id !== id)
+        }
+
+        return current.map((alert) => (alert.id === id ? updated : alert))
+      })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Erro ao reconhecer alerta'
+      setAckError({ id, message })
+    } finally {
+      setAckingId(null)
+    }
+  }
 
   return (
     <section>
@@ -101,6 +127,8 @@ export function AlertsPage() {
           <ul className="mt-4 space-y-3">
             {alerts.map((alert) => {
               const style = SEVERITY_STYLE[alert.severity]
+              const acknowledging = ackingId === alert.id
+
               return (
                 <li
                   key={alert.id}
@@ -156,6 +184,25 @@ export function AlertsPage() {
                       )}
                     </div>
                   </div>
+
+                  {alert.status === 'open' && (
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void handleAcknowledge(alert.id)
+                        }}
+                        disabled={acknowledging}
+                        className="rounded-md border border-slate-600 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {acknowledging ? 'Reconhecendo...' : 'Reconhecer'}
+                      </button>
+
+                      {ackError?.id === alert.id && (
+                        <p className="text-sm text-red-400">{ackError.message}</p>
+                      )}
+                    </div>
+                  )}
                 </li>
               )
             })}
