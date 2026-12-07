@@ -1,4 +1,5 @@
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router'
+import { StatePanel } from './components/StatePanel'
 import { AlertsPage } from './pages/AlertsPage'
 import { MachineDetailPage } from './pages/MachineDetailPage'
 import { MachinesPage } from './pages/MachinesPage'
@@ -33,7 +34,15 @@ function App() {
             <Route path="/" element={<MachinesPage />} />
             <Route path="/machines/:id" element={<MachineDetailPage />} />
             <Route path="/alerts" element={<AlertsPage />} />
-            <Route path="*" element={<p className="text-slate-400">Página não encontrada.</p>} />
+            <Route
+              path="*"
+              element={
+                <StatePanel
+                  title="Página não encontrada"
+                  message="O endereço informado não existe."
+                />
+              }
+            />
           </Routes>
         </div>
       </main>

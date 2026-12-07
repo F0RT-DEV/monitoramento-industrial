@@ -3,6 +3,7 @@ import { getReadings } from '../api/api'
 import type { Reading, SensorWithRules } from '../api/types'
 import { SENSOR_LABEL, formatDateTime, formatRule, formatValue, timeAgo } from '../lib/format'
 import { ReadingsChart } from './ReadingsChart'
+import { StatePanel } from './StatePanel'
 
 const SEVERITY_LABEL = { warning: 'Atenção', critical: 'Crítico' }
 const SEVERITY_DOT = { warning: 'bg-amber-400', critical: 'bg-red-400' }
@@ -33,7 +34,6 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
         setReadingsError(null)
       }
 
-      
       const from = new Date(Date.now() - periodHours * 60 * 60 * 1000).toISOString()
 
       try {
@@ -44,7 +44,6 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
         setReadingsError(null)
       } catch (error) {
         if (cancelled) return
-        
         if (!hasLoaded) {
           setReadings([])
           setReadingsError(error instanceof Error ? error.message : 'Erro ao carregar leituras')
@@ -115,9 +114,14 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
 
       <div className="mt-2">
         {readingsError !== null ? (
-          <p className="text-sm text-red-400">Erro ao carregar leituras: {readingsError}</p>
+          <StatePanel
+            compact
+            tone="error"
+            title="Não foi possível carregar as leituras"
+            message={readingsError}
+          />
         ) : loadingReadings ? (
-          <p className="text-sm text-slate-500">Carregando leituras...</p>
+          <StatePanel compact loading message="Carregando leituras..." />
         ) : (
           <ReadingsChart readings={readings ?? []} rules={sensor.rules} unit={sensor.unit} />
         )}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { acknowledgeAlert, getAlerts } from '../api/api'
 import type { Alert, AlertStatus } from '../api/types'
+import { StatePanel } from '../components/StatePanel'
 import {
   ALERT_STATUS_LABEL,
   SENSOR_LABEL,
@@ -33,6 +34,27 @@ const SEVERITY_STYLE = {
   },
 } as const
 
+function emptyMessage(status: AlertStatus | undefined) {
+  if (status === 'open') {
+    return {
+      title: 'Nenhum alerta aberto',
+      message: 'Quando um sensor ultrapassar um limite, o alerta vai aparecer aqui.',
+    }
+  }
+
+  if (status === 'acknowledged') {
+    return {
+      title: 'Nenhum alerta reconhecido',
+      message: 'Os alertas que você reconhecer vão aparecer aqui.',
+    }
+  }
+
+  return {
+    title: 'Nenhum alerta encontrado',
+    message: 'Ainda não há alertas registrados.',
+  }
+}
+
 export function AlertsPage() {
   const [status, setStatus] = useState<AlertStatus | undefined>('open')
   const [alerts, setAlerts] = useState<Alert[]>([])
@@ -41,7 +63,6 @@ export function AlertsPage() {
   const [ackingId, setAckingId] = useState<number | null>(null)
   const [ackError, setAckError] = useState<{ id: number; message: string } | null>(null)
 
-  
   const loadSeqRef = useRef(0)
   const ackingIdRef = useRef<number | null>(null)
 
@@ -93,11 +114,9 @@ export function AlertsPage() {
 
     try {
       const updated = await acknowledgeAlert(id)
-      
       ++loadSeqRef.current
 
       setAlerts((current) => {
-  
         if (status === 'open') {
           return current.filter((alert) => alert.id !== id)
         }
@@ -112,6 +131,8 @@ export function AlertsPage() {
       setAckingId(null)
     }
   }
+
+  const empty = emptyMessage(status)
 
   return (
     <section>
@@ -141,11 +162,21 @@ export function AlertsPage() {
       </div>
 
       {loading ? (
-        <p className="mt-4 text-slate-400">Carregando alertas...</p>
+        <div className="mt-4">
+          <StatePanel loading message="Carregando alertas..." />
+        </div>
       ) : error ? (
-        <p className="mt-4 text-red-400">Erro: {error}</p>
+        <div className="mt-4">
+          <StatePanel
+            tone="error"
+            title="Não foi possível carregar os alertas"
+            message={error}
+          />
+        </div>
       ) : alerts.length === 0 ? (
-        <p className="mt-4 text-slate-400">Nenhum alerta encontrado.</p>
+        <div className="mt-4">
+          <StatePanel title={empty.title} message={empty.message} />
+        </div>
       ) : (
         <>
           <p className="mt-3 text-sm text-slate-400">
@@ -227,7 +258,9 @@ export function AlertsPage() {
                       </button>
 
                       {ackError?.id === alert.id && (
-                        <p className="text-sm text-red-400">{ackError.message}</p>
+                        <p className="text-sm text-red-400" role="alert">
+                          {ackError.message}
+                        </p>
                       )}
                     </div>
                   )}

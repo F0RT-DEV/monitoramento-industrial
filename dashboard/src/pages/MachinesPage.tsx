@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getMachines } from '../api/api'
 import type { AlertLevel, Machine } from '../api/types'
 import { MachineCard } from '../components/MachineCard'
+import { StatePanel } from '../components/StatePanel'
 
 const LEVEL_ORDER: Record<AlertLevel, number> = { critical: 0, warning: 1, normal: 2 }
 const POLL_INTERVAL_MS = 5000
@@ -42,11 +43,26 @@ export function MachinesPage() {
   }, [])
 
   if (loading) {
-    return <p className="text-slate-400">Carregando máquinas...</p>
+    return <StatePanel loading message="Carregando máquinas..." />
   }
 
   if (error) {
-    return <p className="text-red-400">Erro: {error}</p>
+    return (
+      <StatePanel
+        tone="error"
+        title="Não foi possível carregar as máquinas"
+        message={error}
+      />
+    )
+  }
+
+  if (machines.length === 0) {
+    return (
+      <StatePanel
+        title="Nenhuma máquina cadastrada"
+        message="Quando houver máquinas na API, elas vão aparecer aqui."
+      />
+    )
   }
 
   const sorted = [...machines].sort(

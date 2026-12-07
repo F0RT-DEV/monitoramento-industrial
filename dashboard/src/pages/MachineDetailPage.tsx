@@ -5,6 +5,7 @@ import { getMachine } from '../api/api'
 import type { MachineDetail } from '../api/types'
 import { LevelBadge } from '../components/LevelBadge'
 import { SensorPanel } from '../components/SensorPanel'
+import { StatePanel } from '../components/StatePanel'
 import { STATUS_LABEL, formatDateTime } from '../lib/format'
 
 const POLL_INTERVAL_MS = 5000
@@ -75,20 +76,33 @@ export function MachineDetailPage() {
     return (
       <>
         <BackLink />
-        <p className="mt-4 text-red-400">Máquina não encontrada.</p>
+        <div className="mt-4">
+          <StatePanel
+            tone="error"
+            title="Máquina inválida"
+            message="O endereço informado não corresponde a uma máquina."
+          />
+        </div>
       </>
     )
   }
 
   if (loading) {
-    return <p className="text-slate-400">Carregando máquina...</p>
+    return <StatePanel loading message="Carregando máquina..." />
   }
 
   if (error || machine === null) {
+    const notFound = error === 'Máquina não encontrada.'
     return (
       <>
         <BackLink />
-        <p className="mt-4 text-red-400">{error ?? 'Máquina não encontrada.'}</p>
+        <div className="mt-4">
+          <StatePanel
+            tone="error"
+            title={notFound ? 'Máquina não encontrada' : 'Não foi possível carregar a máquina'}
+            message={error ?? 'Máquina não encontrada.'}
+          />
+        </div>
       </>
     )
   }
@@ -118,11 +132,20 @@ export function MachineDetailPage() {
         </div>
       </header>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {machine.sensors.map((sensor) => (
-          <SensorPanel key={sensor.id} sensor={sensor} />
-        ))}
-      </div>
+      {machine.sensors.length === 0 ? (
+        <div className="mt-6">
+          <StatePanel
+            title="Nenhum sensor cadastrado"
+            message="Esta máquina ainda não possui sensores para exibir."
+          />
+        </div>
+      ) : (
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {machine.sensors.map((sensor) => (
+            <SensorPanel key={sensor.id} sensor={sensor} />
+          ))}
+        </div>
+      )}
     </>
   )
 }
