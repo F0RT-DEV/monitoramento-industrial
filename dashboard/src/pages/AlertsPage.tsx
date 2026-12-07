@@ -139,7 +139,7 @@ export function AlertsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Alertas</h2>
 
-        <div className="flex gap-1" aria-label="Filtro de status">
+        <div className="flex flex-wrap gap-1" aria-label="Filtro de status">
           {STATUS_FILTERS.map((filter) => {
             const active = filter.value === status
             return (
@@ -232,7 +232,7 @@ export function AlertsPage() {
                       </p>
                     </div>
 
-                    <div className="text-right text-xs text-slate-500">
+                    <div className="w-full text-xs text-slate-500 sm:w-auto sm:text-right">
                       <p title={formatDateTime(alert.createdAt)}>
                         Criado {timeAgo(alert.createdAt)}
                       </p>

@@ -16,11 +16,13 @@ function App() {
   return (
     <BrowserRouter>
       <main className="min-h-screen bg-slate-900 text-slate-100">
-        <div className="mx-auto max-w-6xl p-6">
+        <div className="mx-auto max-w-6xl p-4 sm:p-6">
           <header className="mb-6">
-            <h1 className="text-2xl font-bold">Plataforma de Monitoramento Industrial</h1>
+            <h1 className="text-xl font-bold sm:text-2xl">
+              Plataforma de Monitoramento Industrial
+            </h1>
 
-            <nav className="mt-4 flex gap-2" aria-label="Navegação principal">
+            <nav className="mt-4 flex flex-wrap gap-2" aria-label="Navegação principal">
               <NavLink to="/" end className={navLinkClass}>
                 Máquinas
               </NavLink>

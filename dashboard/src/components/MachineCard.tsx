@@ -12,13 +12,12 @@ export function MachineCard({ machine }: MachineCardProps) {
   const style = LEVEL_STYLE[machine.alertLevel]
 
   return (
-    
     <Link
       to={`/machines/${machine.id}`}
       className={`block rounded-xl border bg-slate-800 p-4 transition hover:bg-slate-700/60 ${style.card}`}
     >
       <header className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 className="font-semibold text-slate-100">{machine.name}</h2>
           <p className="text-sm text-slate-400">
             {machine.sector ?? 'Sem setor'} · {STATUS_LABEL[machine.operationalStatus]}
@@ -38,7 +37,10 @@ export function MachineCard({ machine }: MachineCardProps) {
 
       <ul className="mt-3 space-y-2 border-t border-slate-700 pt-3">
         {machine.sensors.map((sensor) => (
-          <li key={sensor.id} className="flex items-baseline justify-between gap-3 text-sm">
+          <li
+            key={sensor.id}
+            className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm"
+          >
             <span className="text-slate-400">{SENSOR_LABEL[sensor.type]}</span>
 
             {sensor.lastReading === null ? (

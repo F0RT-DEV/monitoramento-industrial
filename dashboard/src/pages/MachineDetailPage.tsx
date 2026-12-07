@@ -112,7 +112,7 @@ export function MachineDetailPage() {
       <BackLink />
 
       <header className="mt-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-xl font-semibold">{machine.name}</h2>
           <p className="mt-1 text-sm text-slate-400">
             {machine.sector ?? 'Sem setor'} · {STATUS_LABEL[machine.operationalStatus]} · cadastrada
@@ -120,7 +120,7 @@ export function MachineDetailPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-slate-300">
             {machine.openAlerts === 0
               ? 'Nenhum alerta aberto'

@@ -71,15 +71,14 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
       {sensor.lastReading === null ? (
         <p className="mt-2 text-slate-500">Sem leituras ainda</p>
       ) : (
-        <p className="mt-2">
-          <span className="text-3xl font-semibold text-slate-100">
-            {formatValue(sensor.lastReading.value)}
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span>
+            <span className="text-3xl font-semibold text-slate-100">
+              {formatValue(sensor.lastReading.value)}
+            </span>
+            <span className="ml-1 text-slate-400">{sensor.unit}</span>
           </span>
-          <span className="ml-1 text-slate-400">{sensor.unit}</span>
-          <span
-            className="ml-3 text-sm text-slate-500"
-            title={formatDateTime(sensor.lastReading.readAt)}
-          >
+          <span className="text-sm text-slate-500" title={formatDateTime(sensor.lastReading.readAt)}>
             {timeAgo(sensor.lastReading.readAt)}
           </span>
         </p>
@@ -90,7 +89,7 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
           Leituras recentes
         </h4>
 
-        <div className="flex gap-1" aria-label="Período do gráfico">
+        <div className="flex flex-wrap gap-1" aria-label="Período do gráfico">
           {PERIODS.map((period) => {
             const active = period.hours === periodHours
             return (
