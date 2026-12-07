@@ -15,6 +15,7 @@ const PERIODS = [
 ] as const
 
 const CHART_LIMIT = 1000
+const POLL_INTERVAL_MS = 5000
 
 export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
   const [periodHours, setPeriodHours] = useState(24)
@@ -24,27 +25,43 @@ export function SensorPanel({ sensor }: { sensor: SensorWithRules }) {
 
   useEffect(() => {
     let cancelled = false
+    let hasLoaded = false
 
-    setLoadingReadings(true)
-    setReadingsError(null)
+    async function load(showLoading: boolean) {
+      if (showLoading) {
+        setLoadingReadings(true)
+        setReadingsError(null)
+      }
 
-    const from = new Date(Date.now() - periodHours * 60 * 60 * 1000).toISOString()
+      
+      const from = new Date(Date.now() - periodHours * 60 * 60 * 1000).toISOString()
 
-    getReadings({ sensorId: sensor.id, from, limit: CHART_LIMIT })
-      .then((response) => {
-        if (!cancelled) setReadings(response.data)
-      })
-      .catch((error: Error) => {
+      try {
+        const response = await getReadings({ sensorId: sensor.id, from, limit: CHART_LIMIT })
         if (cancelled) return
-        setReadings([])
-        setReadingsError(error.message)
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingReadings(false)
-      })
+        hasLoaded = true
+        setReadings(response.data)
+        setReadingsError(null)
+      } catch (error) {
+        if (cancelled) return
+        
+        if (!hasLoaded) {
+          setReadings([])
+          setReadingsError(error instanceof Error ? error.message : 'Erro ao carregar leituras')
+        }
+      } finally {
+        if (!cancelled && showLoading) setLoadingReadings(false)
+      }
+    }
+
+    void load(true)
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load(false)
+    }, POLL_INTERVAL_MS)
 
     return () => {
       cancelled = true
+      window.clearInterval(intervalId)
     }
   }, [sensor.id, periodHours])
 

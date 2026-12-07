@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { acknowledgeAlert, getAlerts } from '../api/api'
 import type { Alert, AlertStatus } from '../api/types'
@@ -11,6 +11,8 @@ import {
   formatValue,
   timeAgo,
 } from '../lib/format'
+
+const POLL_INTERVAL_MS = 5000
 
 const STATUS_FILTERS: { label: string; value: AlertStatus | undefined }[] = [
   { label: 'Abertos', value: 'open' },
@@ -39,38 +41,63 @@ export function AlertsPage() {
   const [ackingId, setAckingId] = useState<number | null>(null)
   const [ackError, setAckError] = useState<{ id: number; message: string } | null>(null)
 
+  
+  const loadSeqRef = useRef(0)
+  const ackingIdRef = useRef<number | null>(null)
+
   useEffect(() => {
     let cancelled = false
+    let hasLoaded = false
 
-    setLoading(true)
-    setError(null)
+    async function load(showLoading: boolean) {
+      if (!showLoading && ackingIdRef.current !== null) return
+      if (showLoading) {
+        setLoading(true)
+        setError(null)
+      }
+
+      const token = ++loadSeqRef.current
+
+      try {
+        const response = await getAlerts({ status, limit: 200 })
+        if (cancelled || token !== loadSeqRef.current) return
+        hasLoaded = true
+        setAlerts(response.data)
+        setError(null)
+      } catch (err) {
+        if (cancelled || token !== loadSeqRef.current) return
+        if (!hasLoaded) {
+          setError(err instanceof Error ? err.message : 'Erro ao carregar alertas')
+        }
+      } finally {
+        if (!cancelled && showLoading) setLoading(false)
+      }
+    }
+
     setAckError(null)
-
-    getAlerts({ status, limit: 200 })
-      .then((response) => {
-        if (!cancelled) setAlerts(response.data)
-      })
-      .catch((err: Error) => {
-        if (!cancelled) setError(err.message)
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
+    void load(true)
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load(false)
+    }, POLL_INTERVAL_MS)
 
     return () => {
       cancelled = true
+      window.clearInterval(intervalId)
     }
   }, [status])
 
   async function handleAcknowledge(id: number) {
+    ackingIdRef.current = id
     setAckingId(id)
     setAckError(null)
 
     try {
       const updated = await acknowledgeAlert(id)
+      
+      ++loadSeqRef.current
 
       setAlerts((current) => {
-        // Na aba "Abertos", um alerta reconhecido não pertence mais à lista.
+  
         if (status === 'open') {
           return current.filter((alert) => alert.id !== id)
         }
@@ -81,6 +108,7 @@ export function AlertsPage() {
       const message = err instanceof Error ? err.message : 'Erro ao reconhecer alerta'
       setAckError({ id, message })
     } finally {
+      ackingIdRef.current = null
       setAckingId(null)
     }
   }

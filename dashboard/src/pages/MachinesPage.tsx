@@ -3,8 +3,8 @@ import { getMachines } from '../api/api'
 import type { AlertLevel, Machine } from '../api/types'
 import { MachineCard } from '../components/MachineCard'
 
-
 const LEVEL_ORDER: Record<AlertLevel, number> = { critical: 0, warning: 1, normal: 2 }
+const POLL_INTERVAL_MS = 5000
 
 export function MachinesPage() {
   const [machines, setMachines] = useState<Machine[]>([])
@@ -12,10 +12,33 @@ export function MachinesPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    getMachines()
-      .then((response) => setMachines(response.data))
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false))
+    let cancelled = false
+    let hasLoaded = false
+
+    async function load() {
+      try {
+        const response = await getMachines()
+        if (cancelled) return
+        hasLoaded = true
+        setMachines(response.data)
+        setError(null)
+      } catch (err) {
+        if (cancelled) return
+        if (!hasLoaded) setError(err instanceof Error ? err.message : 'Erro ao carregar máquinas')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    void load()
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load()
+    }, POLL_INTERVAL_MS)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
   }, [])
 
   if (loading) {

@@ -7,6 +7,8 @@ import { LevelBadge } from '../components/LevelBadge'
 import { SensorPanel } from '../components/SensorPanel'
 import { STATUS_LABEL, formatDateTime } from '../lib/format'
 
+const POLL_INTERVAL_MS = 5000
+
 function BackLink() {
   return (
     <Link to="/" className="text-sm text-sky-400 hover:text-sky-300">
@@ -20,8 +22,6 @@ export function MachineDetailPage() {
   const machineId = Number(id)
   const validId = Number.isInteger(machineId) && machineId > 0
 
-  // Guarda o resultado junto com o id a que ele pertence.
-  // Enquanto o resultado guardado não for deste id, a tela está carregando.
   const [result, setResult] = useState<{
     id: number
     machine: MachineDetail | null
@@ -31,24 +31,39 @@ export function MachineDetailPage() {
   useEffect(() => {
     if (!validId) return
 
-    let cancelled = false // evita gravar resposta antiga se o id mudar no meio
+    let cancelled = false
 
-    getMachine(machineId)
-      .then((machine) => {
-        if (!cancelled) setResult({ id: machineId, machine, error: null })
-      })
-      .catch((err: Error) => {
+    async function load() {
+      try {
+        const machine = await getMachine(machineId)
+        if (cancelled) return
+        setResult({ id: machineId, machine, error: null })
+      } catch (err) {
         if (cancelled) return
         const notFound = err instanceof ApiError && err.code === 'MACHINE_NOT_FOUND'
-        setResult({
-          id: machineId,
-          machine: null,
-          error: notFound ? 'Máquina não encontrada.' : err.message,
+        setResult((current) => {
+          if (current?.id === machineId && current.machine !== null && !notFound) return current
+          return {
+            id: machineId,
+            machine: null,
+            error: notFound
+              ? 'Máquina não encontrada.'
+              : err instanceof Error
+                ? err.message
+                : 'Erro ao carregar máquina',
+          }
         })
-      })
+      }
+    }
+
+    void load()
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load()
+    }, POLL_INTERVAL_MS)
 
     return () => {
       cancelled = true
+      window.clearInterval(intervalId)
     }
   }, [machineId, validId])
 
