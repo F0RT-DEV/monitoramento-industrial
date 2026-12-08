@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { pool } from "../db/pool";
 import { AppError, parseOrThrow } from "../utils/errors";
+import { notifyReadingWebhook } from "../services/n8n";
 
 export const readingsRouter = Router();
 
@@ -33,7 +34,9 @@ readingsRouter.post("/", async (req, res) => {
       [sensorId, value, readAt ?? null]
     );
 
-    res.status(201).json(result.rows[0]);
+    const reading = result.rows[0];
+    void notifyReadingWebhook(reading);
+    res.status(201).json(reading);
   } catch (error) {
     
     if ((error as { code?: string }).code === "23503") {
