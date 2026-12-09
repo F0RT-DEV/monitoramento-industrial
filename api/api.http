@@ -130,6 +130,29 @@ PATCH {{baseUrl}}/alerts/999/ack
 ### erro: id inválido (400)
 PATCH {{baseUrl}}/alerts/abc/ack
 
+### cria alerta (201) — use ruleId/readingId que existam no seu banco
+POST {{baseUrl}}/alerts
+Content-Type: application/json
+
+{
+  "ruleId": 1,
+  "readingId": 1,
+  "message": "Alerta [WARNING]: temperature > 75 (valor 95.5 °C)"
+}
+
+### erro: regra/leitura não existe (404)
+POST {{baseUrl}}/alerts
+Content-Type: application/json
+
+{
+  "ruleId": 9999,
+  "readingId": 1,
+  "message": "teste"
+}
+
+### erro: alerta duplicado para a mesma regra+leitura (409)
+# (repita o POST acima com o mesmo ruleId+readingId)
+
 
 ### ---------- rota que não existe ----------
 

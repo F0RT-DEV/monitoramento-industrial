@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { acknowledgeAlert, listAlerts } from "../services/alerts";
+import { acknowledgeAlert, createAlert, listAlerts } from "../services/alerts";
 import { AppError, parseOrThrow } from "../utils/errors";
 
 export const alertsRouter = Router();
@@ -24,6 +24,47 @@ alertsRouter.get("/", async (req, res) => {
 
   const alerts = await listAlerts(status, limit);
   res.json({ count: alerts.length, data: alerts });
+});
+
+
+const createAlertSchema = z.object(
+  {
+    ruleId: z
+      .number({ error: "ruleId deve ser um número" })
+      .int("ruleId deve ser um número inteiro")
+      .positive("ruleId deve ser maior que zero"),
+    readingId: z
+      .number({ error: "readingId deve ser um número" })
+      .int("readingId deve ser um número inteiro")
+      .positive("readingId deve ser maior que zero"),
+    message: z
+      .string({ error: "message deve ser um texto" })
+      .trim()
+      .min(1, "message não pode ser vazio")
+      .max(500, "message deve ter no máximo 500 caracteres"),
+  },
+  { error: "O corpo da requisição deve ser um JSON com ruleId, readingId e message" }
+);
+
+alertsRouter.post("/", async (req, res) => {
+  const data = parseOrThrow(createAlertSchema, req.body);
+
+  try {
+    const alert = await createAlert(data);
+    res.status(201).json(alert);
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+
+    if (code === "23503") {
+      throw new AppError(404, "RULE_OR_READING_NOT_FOUND", "Regra ou leitura informada não existe");
+    }
+
+    if (code === "23505") {
+      throw new AppError(409, "ALERT_ALREADY_EXISTS", "Já existe alerta para esta regra e leitura");
+    }
+
+    throw error;
+  }
 });
 
 

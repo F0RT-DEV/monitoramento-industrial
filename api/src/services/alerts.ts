@@ -1,4 +1,5 @@
 import { pool } from "../db/pool";
+import { AppError } from "../utils/errors";
 
 export type AlertStatus = "open" | "acknowledged";
 
@@ -104,4 +105,41 @@ export async function acknowledgeAlert(id: number) {
   }
 
   return findAlert(id);
+}
+
+export async function createAlert(input: {
+  ruleId: number;
+  readingId: number;
+  message: string;
+}) {
+  const check = await pool.query<{ ruleSensorId: number; readingSensorId: number }>(
+    `SELECT ru.sensor_id AS "ruleSensorId", rd.sensor_id AS "readingSensorId"
+     FROM rules ru
+     CROSS JOIN readings rd
+     WHERE ru.id = $1 AND rd.id = $2`,
+    [input.ruleId, input.readingId]
+  );
+
+  if (check.rowCount === 0) {
+    throw new AppError(404, "RULE_OR_READING_NOT_FOUND", "Regra ou leitura informada não existe");
+  }
+
+  const { ruleSensorId, readingSensorId } = check.rows[0];
+
+  if (ruleSensorId !== readingSensorId) {
+    throw new AppError(
+      422,
+      "RULE_READING_MISMATCH",
+      `A regra ${input.ruleId} não pertence ao sensor da leitura ${input.readingId}`
+    );
+  }
+
+  const result = await pool.query<{ id: number }>(
+    `INSERT INTO alerts (rule_id, reading_id, message)
+     VALUES ($1, $2, $3)
+     RETURNING id`,
+    [input.ruleId, input.readingId, input.message]
+  );
+
+  return findAlert(result.rows[0].id);
 }
