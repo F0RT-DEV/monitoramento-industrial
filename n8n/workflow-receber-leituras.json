@@ -1,0 +1,159 @@
+{
+  "name": "Receber Leituras",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "readings",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "92c78d4f-a355-4b77-bbfc-d2ead4aa28c3",
+      "name": "Webhook",
+      "webhookId": "b06efffb-b726-4ed3-a208-1f2e9279c140"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT r.id AS rule_id,\n       r.severity,\n       r.operator,\n       r.threshold,\n       s.type AS sensor_type,\n       s.unit\nFROM rules r\nJOIN sensors s ON s.id = r.sensor_id\nWHERE r.sensor_id = $1\n  AND r.active = true\n  AND (\n    (r.operator = '>' AND $2::numeric > r.threshold)\n    OR (r.operator = '<' AND $2::numeric < r.threshold)\n  )\n  AND NOT EXISTS (\n    SELECT 1\n    FROM alerts a\n    WHERE a.rule_id = r.id\n      AND a.created_at >= now() - interval '5 minutes'\n  );",
+        "options": {
+          "queryReplacement": "={{ $json.body.sensorId }}, {{ $json.body.value }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d7314d3b-ac1e-4d89-b29f-f4c969a3f0bf",
+      "name": "Buscar regras violadas",
+      "credentials": {
+        "postgres": {
+          "id": "BGY6EEiKnfkCNtvd",
+          "name": "Postgres monitoramento"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const reading = $('Webhook').first().json.body;\n\nreturn $input.all().map((item) => {\n  const rule = item.json;\n  return {\n    json: {\n      ruleId: rule.rule_id,\n      readingId: reading.id,\n      sensorId: reading.sensorId,\n      value: Number(reading.value),\n      readAt: reading.readAt,\n      severity: rule.severity,\n      operator: rule.operator,\n      threshold: Number(rule.threshold),\n      sensorType: rule.sensor_type,\n      unit: rule.unit,\n      message: `Alerta [${String(rule.severity).toUpperCase()}]: ${rule.sensor_type} ${rule.operator} ${rule.threshold} (valor ${reading.value} ${rule.unit})`,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "97026f5d-fbc3-4fc7-a0d6-7db60f2c63ef",
+      "name": "Montar alerta"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/alerts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"ruleId\": {{ $json.ruleId }},\n  \"readingId\": {{ $json.readingId }},\n  \"message\": {{ JSON.stringify($json.message) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3421734a-a376-4a7e-910e-dc1f06f5b434",
+      "name": "Criar alerta na API"
+    },
+    {
+      "parameters": {
+        "chatId": "5755942828",
+        "text": "={{ $json.severity === 'critical' ? '🚨' : '⚠️' }} Alerta {{ $json.severity.toUpperCase() }} — {{ $json.machine.name }}\n\nSensor: {{ $json.sensor.type }} ({{ $json.sensor.unit }})\nValor: {{ $json.reading.value }} {{ $json.sensor.unit }}\nLimite: {{ $json.rule.operator }} {{ $json.rule.threshold }} {{ $json.sensor.unit }}\nHorário: {{ new Date($json.reading.readAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }}\n\n{{ $json.message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "13f88e9f-9261-4590-86ad-0f7d4dae66e7",
+      "name": "Notificação",
+      "webhookId": "64ff147a-e857-4415-8ddd-7dd78de25eaa",
+      "credentials": {
+        "telegramApi": {
+          "id": "X7I9ThBE2Zfq43sq",
+          "name": "Telegram bot alertas"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Buscar regras violadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar regras violadas": {
+      "main": [
+        [
+          {
+            "node": "Montar alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar alerta": {
+      "main": [
+        [
+          {
+            "node": "Criar alerta na API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar alerta na API": {
+      "main": [
+        [
+          {
+            "node": "Notificação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0d54ae12-ec5b-4a70-84aa-417b0dc249cc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6c987f2b04cf57c22e28fc4160c4963623c490df77a5dbfafce0dbd24d8dda16"
+  },
+  "nodeGroups": [],
+  "id": "8uGSS5uSAtvxtN9F",
+  "tags": []
+}
