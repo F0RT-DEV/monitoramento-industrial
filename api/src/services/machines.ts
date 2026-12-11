@@ -1,6 +1,5 @@
 import { pool } from "../db/pool";
-
-type AlertLevel = "normal" | "warning" | "critical";
+import { getMachineAlertLevel, type AlertLevel } from "../utils/alert-rules";
 
 interface MachineRow {
   id: number;
@@ -82,11 +81,10 @@ async function loadMachines(machineId: number | null) {
   return machines.rows.map((machine) => {
     const summary = alertsByMachine.get(machine.id);
 
-    
-    let alertLevel: AlertLevel = "normal";
-    if (summary) {
-      alertLevel = summary.hasCritical ? "critical" : "warning";
-    }
+    const alertLevel = getMachineAlertLevel(
+      summary?.openAlerts ?? 0,
+      summary?.hasCritical ?? false
+    );
 
     return {
       ...machine,
