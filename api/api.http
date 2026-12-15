@@ -153,8 +153,38 @@ Content-Type: application/json
 ### erro: alerta duplicado para a mesma regra+leitura (409)
 # (repita o POST acima com o mesmo ruleId+readingId)
 
-
 ### ---------- rota que não existe ----------
 
 ### (404)
 GET {{baseUrl}}/nada
+
+
+### ---------- auth ----------
+
+### login (200)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@monitoramento.local",
+  "password": "admin123"
+}
+
+### login inválido (401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@monitoramento.local",
+  "password": "errada"
+}
+
+### login body inválido (400)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
