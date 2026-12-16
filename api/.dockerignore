@@ -1,0 +1,15 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+coverage
+.git
+.gitignore
+Dockerfile
+.dockerignore
+vitest.config.ts
+**/*.test.ts
+api.http
+scripts
