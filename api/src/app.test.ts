@@ -1,5 +1,5 @@
 import request from "supertest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { queryMock } = vi.hoisted(() => ({
   queryMock: vi.fn(),
@@ -12,6 +12,12 @@ vi.mock("./db/pool", () => ({
 import { createApp } from "./app";
 
 const app = createApp();
+const SERVICE_KEY = "test-service-key";
+const auth = { "X-API-Key": SERVICE_KEY };
+
+beforeAll(() => {
+  process.env.SERVICE_API_KEY = SERVICE_KEY;
+});
 
 beforeEach(() => {
   queryMock.mockReset();
@@ -19,7 +25,7 @@ beforeEach(() => {
 });
 
 describe("GET /health", () => {
-  it("retorna ok quando o banco responde", async () => {
+  it("retorna ok quando o banco responde (rota pública)", async () => {
     queryMock.mockResolvedValueOnce({ rows: [] });
 
     const response = await request(app).get("/health");
@@ -40,6 +46,26 @@ describe("GET /health", () => {
   });
 });
 
+describe("auth middleware", () => {
+  it("bloqueia rota protegida sem credencial", async () => {
+    const response = await request(app).get("/machines");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("UNAUTHORIZED");
+    expect(queryMock).not.toHaveBeenCalled();
+  });
+
+  it("bloqueia com token inválido", async () => {
+    process.env.JWT_SECRET = "segredo-teste";
+    const response = await request(app)
+      .get("/machines")
+      .set("Authorization", "Bearer token-invalido");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("INVALID_TOKEN");
+  });
+});
+
 describe("POST /readings", () => {
   it("cria uma leitura válida", async () => {
     const reading = {
@@ -50,7 +76,7 @@ describe("POST /readings", () => {
     };
     queryMock.mockResolvedValueOnce({ rows: [reading] });
 
-    const response = await request(app).post("/readings").send({ sensorId: 1, value: 72.5 });
+    const response = await request(app).post("/readings").set(auth).send({ sensorId: 1, value: 72.5 });
 
     expect(response.status).toBe(201);
     expect(response.body).toMatchObject({ id: 10, sensorId: 1, value: 72.5 });
@@ -58,7 +84,7 @@ describe("POST /readings", () => {
   });
 
   it("retorna 400 quando o body é inválido", async () => {
-    const response = await request(app).post("/readings").send({ sensorId: 1, value: "abc" });
+    const response = await request(app).post("/readings").set(auth).send({ sensorId: 1, value: "abc" });
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("VALIDATION_ERROR");
@@ -68,7 +94,7 @@ describe("POST /readings", () => {
   it("retorna 404 quando o sensor não existe", async () => {
     queryMock.mockRejectedValueOnce({ code: "23503" });
 
-    const response = await request(app).post("/readings").send({ sensorId: 999, value: 10 });
+    const response = await request(app).post("/readings").set(auth).send({ sensorId: 999, value: 10 });
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe("SENSOR_NOT_FOUND");
@@ -77,7 +103,7 @@ describe("POST /readings", () => {
 
 describe("GET /readings", () => {
   it("retorna 400 quando sensorId não é informado", async () => {
-    const response = await request(app).get("/readings");
+    const response = await request(app).get("/readings").set(auth);
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("VALIDATION_ERROR");
@@ -94,7 +120,7 @@ describe("GET /readings", () => {
         ],
       }); // leituras
 
-    const response = await request(app).get("/readings?sensorId=1&limit=2");
+    const response = await request(app).get("/readings?sensorId=1&limit=2").set(auth);
 
     expect(response.status).toBe(200);
     expect(response.body.count).toBe(2);
@@ -133,7 +159,7 @@ describe("GET /machines", () => {
         rows: [{ machineId: 1, openAlerts: 2, hasCritical: true }],
       }); // resumo de alertas
 
-    const response = await request(app).get("/machines");
+    const response = await request(app).get("/machines").set(auth);
 
     expect(response.status).toBe(200);
     expect(response.body.count).toBe(1);
@@ -172,7 +198,7 @@ describe("GET /alerts", () => {
       ],
     });
 
-    const response = await request(app).get("/alerts?status=open");
+    const response = await request(app).get("/alerts?status=open").set(auth);
 
     expect(response.status).toBe(200);
     expect(response.body.count).toBe(1);
@@ -188,7 +214,7 @@ describe("PATCH /alerts/:id/ack", () => {
   it("retorna 404 quando o alerta não existe", async () => {
     queryMock.mockResolvedValueOnce({ rowCount: 0, rows: [] });
 
-    const response = await request(app).patch("/alerts/999/ack");
+    const response = await request(app).patch("/alerts/999/ack").set(auth);
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe("ALERT_NOT_FOUND");
@@ -208,7 +234,7 @@ describe("POST /alerts", () => {
       rows: [{ ruleSensorId: 4, readingSensorId: 1 }],
     });
 
-    const response = await request(app).post("/alerts").send(body);
+    const response = await request(app).post("/alerts").set(auth).send(body);
 
     expect(response.status).toBe(422);
     expect(response.body.error.code).toBe("RULE_READING_MISMATCH");
@@ -218,7 +244,7 @@ describe("POST /alerts", () => {
   it("retorna 404 quando a regra ou a leitura não existe", async () => {
     queryMock.mockResolvedValueOnce({ rowCount: 0, rows: [] });
 
-    const response = await request(app).post("/alerts").send(body);
+    const response = await request(app).post("/alerts").set(auth).send(body);
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe("RULE_OR_READING_NOT_FOUND");
@@ -232,9 +258,18 @@ describe("POST /alerts", () => {
       }) // checagem do par
       .mockRejectedValueOnce({ code: "23505" }); // INSERT duplicado
 
-    const response = await request(app).post("/alerts").send(body);
+    const response = await request(app).post("/alerts").set(auth).send(body);
 
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe("ALERT_ALREADY_EXISTS");
+  });
+});
+
+describe("rota inexistente", () => {
+  it("retorna 404 padronizado (com autenticação)", async () => {
+    const response = await request(app).get("/nao-existe").set(auth);
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("ROUTE_NOT_FOUND");
   });
 });

@@ -78,5 +78,4 @@ Confira em **Executions** no n8n e em `GET /alerts?status=open`.
 
 - A janela anti-repetição é de 5 minutos por regra (`NOT EXISTS` no nó Postgres).
 - O banco também bloqueia duplicado exato por `(rule_id, reading_id)`.
-- Quando a API exigir autenticação (Etapa 7), o nó HTTP Request precisará enviar
-  o token/credencial adequado.
+- Como a API exige autenticação (Etapa 7), o nó **Criar alerta na API** envia o header `X-API-Key` com o valor de `SERVICE_API_KEY` (mesmo valor configurado na API). O simulador usa a mesma chave (`API_KEY`).

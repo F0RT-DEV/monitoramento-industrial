@@ -188,3 +188,18 @@ Content-Type: application/json
   "email": "",
   "password": ""
 }
+
+@baseUrl = http://localhost:3000
+@token = COLE_AQUI_O_TOKEN_DO_LOGIN
+@serviceKey = COLE_AQUI_O_SERVICE_API_KEY
+
+### ---------- auth ----------
+# (login já adicionado na 7.4) — copie o token da resposta para @token
+
+### máquinas (com JWT)
+GET {{baseUrl}}/machines
+Authorization: Bearer {{token}}
+
+### máquinas (com chave de serviço, como simulador/n8n)
+GET {{baseUrl}}/machines
+X-API-Key: {{serviceKey}}
