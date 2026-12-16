@@ -51,6 +51,16 @@ O código-fonte do diagrama está em [docs/modelo-de-dados.dbml](docs/modelo-de-
 | Automação | n8n |
 | Infraestrutura | Docker Compose |
 
+### Autenticação
+
+O login (`POST /auth/login`) confere a senha com hash **bcrypt** e devolve um **JWT** com validade de 1 hora. As rotas da API exigem esse token, exceto `/health` e `/auth/login`.
+
+O simulador e o n8n não usam login: enviam uma **chave de serviço** (`SERVICE_API_KEY`) no cabeçalho `X-API-Key`. Ela fica no `.env` e nas credenciais do n8n, nunca no código.
+
+**Onde o token fica no painel:** o token JWT é guardado no `localStorage` do navegador. Escolhi isso pela simplicidade, já que o painel é local, usa dados fictícios e não renderiza conteúdo de terceiros. A desvantagem é que, se houvesse uma falha de XSS, um script injetado poderia ler o token. Em produção, o mais seguro seria um cookie `HttpOnly` com `SameSite` e proteção contra CSRF.
+
+**Limitação conhecida:** a chave de serviço dá acesso a todas as rotas. Em um sistema real, o simulador e o n8n teriam chaves separadas, com permissões menores.
+
 ## Como rodar
 
 ## Como rodar o banco (desenvolvimento)

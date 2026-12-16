@@ -1,3 +1,5 @@
+import { clearSession, getToken } from '../lib/auth'
+
 const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
 export class ApiError extends Error {
@@ -33,16 +35,25 @@ interface RequestOptions {
   method?: 'GET' | 'PATCH' | 'POST'
   params?: Params
   body?: unknown
+  auth?: boolean
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', params, body } = options
+  const { method = 'GET', params, body, auth = true } = options
+
+  const headers = new Headers()
+  if (body !== undefined) headers.set('Content-Type', 'application/json')
+
+  if (auth) {
+    const token = getToken()
+    if (token) headers.set('Authorization', `Bearer ${token}`)
+  }
 
   let response: Response
   try {
     response = await fetch(`${API_URL}${path}${buildQuery(params)}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
@@ -57,12 +68,20 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (!response.ok) {
     const error = (json as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error
-    throw new ApiError(
+    const apiError = new ApiError(
       response.status,
       error?.code ?? 'UNKNOWN_ERROR',
       error?.message ?? `Erro ${response.status}`,
       error?.details,
     )
+
+    // Sessão expirada/inválida: limpa e avisa a aplicação (exceto no próprio login).
+    if (response.status === 401 && auth && path !== '/auth/login') {
+      clearSession()
+      window.dispatchEvent(new Event('auth:unauthorized'))
+    }
+
+    throw apiError
   }
 
   return json as T
