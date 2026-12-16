@@ -62,46 +62,46 @@ O projeto parou em 19/11 (tarefa 5.4) por causa das provas finais e volta em **0
 | 5.2 | Criar o cliente de API (funções de consulta e tipos) | 2 | 17/11 | Feito |
 | 5.3 | Criar a tela de lista de máquinas com status em cores (normal, atenção, crítico) | 3 | 18/11 | Feito |
 | 5.4 | Criar a tela de detalhe da máquina | 2 | 19/11 | Feito |
-| 5.5 | Criar o gráfico de linha das leituras | 3 | 03/12 (era 23/11) | A fazer |
-| 5.6 | Criar o seletor de período do gráfico | 1 | 03/12 (era 24/11) | A fazer |
-| 5.7 | Criar o painel de alertas com filtro | 2,5 | 04/12 (era 24/11) | A fazer |
-| 5.8 | Criar o botão de reconhecer alerta | 1 | 04/12 (era 25/11) | A fazer |
-| 5.9 | Implementar a atualização periódica (polling) | 1 | 07/12 (era 25/11) | A fazer |
-| 5.10 | Tratar estados de carregamento, erro e lista vazia | 1,5 | 07/12 (era 26/11) | A fazer |
-| 5.11 | Ajustar o layout para celular | 1,5 | 07/12 (era 26/11) | A fazer |
-| 5.12 | Testar o fluxo completo com o simulador rodando | 1 | 08/12 (era 27/11) | A fazer |
+| 5.5 | Criar o gráfico de linha das leituras | 3 | 03/12 (era 23/11) | Feito |
+| 5.6 | Criar o seletor de período do gráfico | 1 | 03/12 (era 24/11) | Feito |
+| 5.7 | Criar o painel de alertas com filtro | 2,5 | 04/12 (era 24/11) | Feito |
+| 5.8 | Criar o botão de reconhecer alerta | 1 | 04/12 (era 25/11) | Feito |
+| 5.9 | Implementar a atualização periódica (polling) | 1 | 07/12 (era 25/11) | Feito |
+| 5.10 | Tratar estados de carregamento, erro e lista vazia | 1,5 | 07/12 (era 26/11) | Feito |
+| 5.11 | Ajustar o layout para celular | 1,5 | 07/12 (era 26/11) | Feito |
+| 5.12 | Testar o fluxo completo com o simulador rodando | 1 | 08/12 (era 27/11) | Feito |
 
 ## Etapa 6 — n8n (08/12 a 11/12) · ~11h
 
 | # | Tarefa | Horas | Prazo | Status |
 |---|---|---|---|---|
-| 6.1 | Subir o n8n com Docker | 1 | 08/12 (era 30/11) | A fazer |
-| 6.2 | Criar o webhook que recebe leituras | 1 | 08/12 (era 30/11) | A fazer |
-| 6.3 | Fazer a API chamar o webhook depois de gravar uma leitura | 1 | 08/12 (era 01/12) | A fazer |
-| 6.4 | Criar o nó de regra que compara a leitura com o limite | 2 | 09/12 (era 01/12) | A fazer |
-| 6.5 | Gravar o alerta na API por HTTP Request | 1,5 | 09/12 (era 02/12) | A fazer |
-| 6.6 | Enviar a notificação por e-mail ou Telegram | 2 | 10/12 (era 03/12) | A fazer |
-| 6.7 | Evitar alertas repetidos (janela de 5 minutos) | 1,5 | 10/12 (era 04/12) | A fazer |
-| 6.8 | Exportar o fluxo em `.json` e documentar como importar | 1 | 11/12 (era 04/12) | A fazer |
+| 6.1 | Subir o n8n com Docker | 1 | 08/12 (era 30/11) | Feito |
+| 6.2 | Criar o webhook que recebe leituras | 1 | 08/12 (era 30/11) | Feito |
+| 6.3 | Fazer a API chamar o webhook depois de gravar uma leitura | 1 | 08/12 (era 01/12) | Feito |
+| 6.4 | Criar o nó de regra que compara a leitura com o limite | 2 | 09/12 (era 01/12) | Feito |
+| 6.5 | Gravar o alerta na API por HTTP Request | 1,5 | 09/12 (era 02/12) | Feito |
+| 6.6 | Enviar a notificação por e-mail ou Telegram | 2 | 10/12 (era 03/12) | Feito |
+| 6.7 | Evitar alertas repetidos (janela de 5 minutos) | 1,5 | 10/12 (era 04/12) | Feito |
+| 6.8 | Exportar o fluxo em `.json` e documentar como importar | 1 | 11/12 (era 04/12) | Feito |
 
 ## Etapa 7 — Qualidade (11/12 a 16/12) · ~11,5h (+1,5h opcional)
 
 | # | Tarefa | Horas | Prazo | Status |
 |---|---|---|---|---|
-| 7.1 | Configurar o Vitest (ou Jest) na API | 1 | 11/12 (era 07/12) | A fazer |
-| 7.2 | Escrever testes unitários das regras de alerta | 2 | 11/12 (era 07/12) | A fazer |
-| 7.3 | Escrever testes dos endpoints principais com Supertest | 2,5 | 14/12 (era 08/12) | A fazer |
-| 7.4 | Criar `/auth/login` com senha em hash (bcrypt) e JWT | 2 | 15/12 (era 09/12) | A fazer |
-| 7.5 | Criar o middleware que protege as rotas | 1,5 | 15/12 (era 10/12) | A fazer |
-| 7.6 | Mover segredos para `.env` e criar o `.env.example` | 0,5 | 14/12 (era 10/12) | A fazer |
-| 7.7 | Criar a tela de login no painel | 2 | 16/12 (era 11/12) | A fazer |
+| 7.1 | Configurar o Vitest (ou Jest) na API | 1 | 11/12 (era 07/12) | Feito |
+| 7.2 | Escrever testes unitários das regras de alerta | 2 | 11/12 (era 07/12) | Feito |
+| 7.3 | Escrever testes dos endpoints principais com Supertest | 2,5 | 14/12 (era 08/12) | Feito |
+| 7.4 | Criar `/auth/login` com senha em hash (bcrypt) e JWT | 2 | 15/12 (era 09/12) | Feito |
+| 7.5 | Criar o middleware que protege as rotas | 1,5 | 15/12 (era 10/12) | Feito |
+| 7.6 | Mover segredos para `.env` e criar o `.env.example` | 0,5 | 16/12 (era 10/12) | Feito |
+| 7.7 | Criar a tela de login no painel | 2 | 16/12 (era 11/12) | Feito |
 | 7.8 | (Opcional) GitHub Actions rodando os testes a cada push | 1,5 | 22/12 (era 11/12) | Opcional |
 
 ## Etapa 8 — Entrega (16/12 a 22/12) · ~13,5h
 
 | # | Tarefa | Horas | Prazo | Status |
 |---|---|---|---|---|
-| 8.1 | Criar o Dockerfile da API | 1 | 16/12 (era 14/12) | A fazer |
+| 8.1 | Criar o Dockerfile da API | 1 | 16/12 (era 14/12) | Feito |
 | 8.2 | Criar os Dockerfiles do painel e do simulador | 1,5 | 17/12 (era 14/12) | A fazer |
 | 8.3 | Criar o `docker-compose.yml` com todos os serviços | 2,5 | 17/12 (era 15/12) | A fazer |
 | 8.4 | Escrever o README final (diagrama, capturas, como rodar, decisões e limitações) | 3 | 18/12 (era 16/12) | A fazer |
