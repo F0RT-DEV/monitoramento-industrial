@@ -88,6 +88,24 @@ def buscar_sensores(api_url, retry, headers, num_maquinas=None):
             )
     return maquinas, sensores
 
+def gerar_valor(perfil, passo, sensor, anomalias):
+    onda = perfil["variacao"] * math.sin(passo / 10 + sensor["fase"])
+    ruido = random.gauss(0, perfil["ruido"])
+    valor = perfil["base"] + onda + ruido
+
+    if sensor["anomalia_restante"] == 0 and random.random() < anomalias["probabilidade"]:
+        sensor["anomalia_restante"] = random.randint(
+            anomalias["duracao_min"], anomalias["duracao_max"]
+        )
+        faixa = perfil["anomalia"]
+        sensor["anomalia_delta"] = random.uniform(faixa["delta_min"], faixa["delta_max"])
+
+    em_anomalia = sensor["anomalia_restante"] > 0
+    if em_anomalia:
+        valor += sensor["anomalia_delta"]
+        sensor["anomalia_restante"] -= 1
+
+    return round(max(valor, 0), 2), em_anomalia
 
 def enviar_leitura(api_url, retry, headers, sensor_id, valor):
     resposta = requisitar(

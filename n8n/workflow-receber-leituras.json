@@ -57,6 +57,8 @@
       "parameters": {
         "method": "POST",
         "url": "http://host.docker.internal:3000/alerts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"ruleId\": {{ $json.ruleId }},\n  \"readingId\": {{ $json.readingId }},\n  \"message\": {{ JSON.stringify($json.message) }}\n}",
@@ -69,7 +71,13 @@
         0
       ],
       "id": "3421734a-a376-4a7e-910e-dc1f06f5b434",
-      "name": "Criar alerta na API"
+      "name": "Criar alerta na API",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "4RAdJ4zm3HGxvM6v",
+          "name": "Header Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -148,7 +156,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "0d54ae12-ec5b-4a70-84aa-417b0dc249cc",
+  "versionId": "ca96f764-7a83-4737-95cb-c2c35dea1c24",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6c987f2b04cf57c22e28fc4160c4963623c490df77a5dbfafce0dbd24d8dda16"
