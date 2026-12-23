@@ -13,9 +13,9 @@
         0,
         0
       ],
-      "id": "92c78d4f-a355-4b77-bbfc-d2ead4aa28c3",
+      "id": "0b9470e2-5f53-4b2d-b7e2-7d713c49d0ab",
       "name": "Webhook",
-      "webhookId": "b06efffb-b726-4ed3-a208-1f2e9279c140"
+      "webhookId": "b99c253c-37ae-466c-9d53-9aab3eb758b5"
     },
     {
       "parameters": {
@@ -31,12 +31,12 @@
         224,
         0
       ],
-      "id": "d7314d3b-ac1e-4d89-b29f-f4c969a3f0bf",
+      "id": "e7d14e33-fc72-40b5-b2fa-a078c94eb621",
       "name": "Buscar regras violadas",
       "credentials": {
         "postgres": {
-          "id": "BGY6EEiKnfkCNtvd",
-          "name": "Postgres monitoramento"
+          "id": "ZCWImlWAYemhKrao",
+          "name": "Credencial Postgres"
         }
       }
     },
@@ -50,13 +50,13 @@
         448,
         0
       ],
-      "id": "97026f5d-fbc3-4fc7-a0d6-7db60f2c63ef",
+      "id": "99b20835-4474-48db-8d74-1baef4e717d7",
       "name": "Montar alerta"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:3000/alerts",
+        "url": "http://api:3000/alerts",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -70,12 +70,12 @@
         672,
         0
       ],
-      "id": "3421734a-a376-4a7e-910e-dc1f06f5b434",
+      "id": "24a616ff-e799-4919-a003-df9620291905",
       "name": "Criar alerta na API",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "4RAdJ4zm3HGxvM6v",
-          "name": "Header Auth account"
+          "id": "wNN65FXgknd1UCwT",
+          "name": "credencial https"
         }
       }
     },
@@ -93,13 +93,13 @@
         896,
         0
       ],
-      "id": "13f88e9f-9261-4590-86ad-0f7d4dae66e7",
+      "id": "39ba5e0b-35d8-491a-846c-1ecf55378a4f",
       "name": "Notificação",
-      "webhookId": "64ff147a-e857-4415-8ddd-7dd78de25eaa",
+      "webhookId": "03550503-57a9-4d59-9ad5-aa615f9ae56b",
       "credentials": {
         "telegramApi": {
-          "id": "X7I9ThBE2Zfq43sq",
-          "name": "Telegram bot alertas"
+          "id": "l1Uri79panRJ4zWp",
+          "name": "Telegram account"
         }
       }
     }
@@ -156,12 +156,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "ca96f764-7a83-4737-95cb-c2c35dea1c24",
+  "versionId": "e80f61f5-f6c4-44fc-aae4-af5cda48ebd3",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "6c987f2b04cf57c22e28fc4160c4963623c490df77a5dbfafce0dbd24d8dda16"
+    "instanceId": "10732f2e1803660107c694eb73bb4ff74dfb8581a9a8c5c575ae9d50886173a4"
   },
   "nodeGroups": [],
-  "id": "8uGSS5uSAtvxtN9F",
+  "id": "IzXWsN9CYXZgtCBi",
   "tags": []
 }
