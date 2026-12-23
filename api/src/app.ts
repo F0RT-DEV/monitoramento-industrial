@@ -12,7 +12,13 @@ import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 export function createApp() {
   const app = express();
 
-  app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:5173" }) as unknown as RequestHandler);
+  app.use(
+  cors({
+    origin: (process.env.CORS_ORIGIN ?? "http://localhost:5173")
+      .split(",")
+      .map((o) => o.trim()),
+  }) as unknown as RequestHandler,
+);
   app.use(express.json());
 
   // Rotas públicas
