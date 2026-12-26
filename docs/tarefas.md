@@ -102,12 +102,12 @@ O projeto parou em 19/11 (tarefa 5.4) por causa das provas finais e volta em **0
 | # | Tarefa | Horas | Prazo | Status |
 |---|---|---|---|---|
 | 8.1 | Criar o Dockerfile da API | 1 | 16/12 (era 14/12) | Feito |
-| 8.2 | Criar os Dockerfiles do painel e do simulador | 1,5 | 17/12 (era 14/12) | A fazer |
-| 8.3 | Criar o `docker-compose.yml` com todos os serviços | 2,5 | 17/12 (era 15/12) | A fazer |
-| 8.4 | Escrever o README final (diagrama, capturas, como rodar, decisões e limitações) | 3 | 18/12 (era 16/12) | A fazer |
-| 8.5 | Testar em uma pasta limpa seguindo só o README | 1 | 18/12 (era 17/12) | A fazer |
-| 8.6 | Gravar o vídeo de demonstração (2 a 3 minutos) | 2 | 21/12 (era 17/12) | A fazer |
-| 8.7 | Atualizar currículo, LinkedIn, GitHub fixado e portfólio | 2 | 21/12 (era 18/12) | A fazer |
+| 8.2 | Criar os Dockerfiles do painel e do simulador | 1,5 | 17/12 (era 14/12) |Feito |
+| 8.3 | Criar o `docker-compose.yml` com todos os serviços | 2,5 | 17/12 (era 15/12) |Feito |
+| 8.4 | Escrever o README final (diagrama, capturas, como rodar, decisões e limitações) | 3 | 18/12 (era 16/12) |Feito |
+| 8.5 | Testar em uma pasta limpa seguindo só o README | 1 | 18/12 (era 17/12) |Feito |
+| 8.6 | Gravar o vídeo de demonstração (2 a 3 minutos) | 2 | 21/12 (era 17/12) |Feito |
+| 8.7 | Atualizar currículo, LinkedIn, GitHub fixado e portfólio | 2 | 21/12 (era 18/12) |Feito |
 | 8.8 | Publicar o post final com o vídeo | 0,5 | 22/12 (era 18/12) | A fazer |
 
 ---
@@ -119,10 +119,8 @@ O projeto parou em 19/11 (tarefa 5.4) por causa das provas finais e volta em **0
 | 2 — Dados | 6,5 | Concluída |
 | 3 — API | 22 | Concluída |
 | 4 — Simulador | 9 | Concluída |
-| 5 — Dashboard | 21 | 4 de 12 tarefas feitas |
-| 6 — n8n | 11 | A fazer |
-| 7 — Qualidade | 11,5 (+1,5 opcional) | A fazer (+1,5 opcional) |
-| 8 — Entrega | 13,5 | A fazer |
-| **Total** | **94,5h** | **46h feitas · 48,5h a fazer** |
-
-**Atenção:** com a pausa, as etapas 7 e 8 ficaram apertadas. A etapa 8 (README, vídeo e post) é a que não pode ser cortada, porque é o que o recrutador vai ver. Se algo atrasar, mantenha o prazo final e corte a funcionalidade, não o vídeo nem o README.
+| 5 — Dashboard | 21 | Concluída |
+| 6 — n8n | 11 | Concluída |
+| 7 — Qualidade | 11,5 (+1,5 opcional) | Concluída (7.8 opcional não feita) |
+| 8 — Entrega | 13,5 | Em andamento |
+| **Total** | **94,5h** | **81h feitas · 13,5h a fazer** |
