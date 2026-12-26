@@ -1,186 +1,63 @@
-# API de monitoramento - exemplos de requisições
-# Precisa da extensão REST Client no VS Code. Suba a API com npm run dev.
+# ============================================================================
+# Monitoramento Industrial - exemplos de requisições da API
+# Extensão: REST Client (humao.rest-client), no VS Code
+# ============================================================================
+#
+# Como usar
+#   1. Suba a API: `docker compose up -d` (na raiz) ou `npm run dev` (em api/).
+#   2. Rode a requisição "login" (seção 1). O token fica guardado em @token e
+#      é reaproveitado por todas as outras requisições deste arquivo.
+#   3. A chave de serviço (@serviceKey) é lida de api/.env (SERVICE_API_KEY).
+#      Nunca escreva a chave neste arquivo. Se você usa o Compose, copie o valor
+#      do .env da raiz para api/.env.
+#
+# Convenção dos títulos:  ### <o que faz>  ->  <status esperado>
+# As requisições que começam com "erro:" existem para mostrar a resposta de falha.
+# ============================================================================
 
 @baseUrl = http://localhost:3000
+@serviceKey = {{$dotenv SERVICE_API_KEY}}
+
+# Usuário de DESENVOLVIMENTO local (criado por sql/04_seed_admin.sql).
+@email = admin@monitoramento.local
+@password = admin123
+
+# Ids usados nos exemplos. Ajuste se o seu banco tiver outros.
+@machineId = 1
+@sensorId = 1
+@ruleId = 1
+@readingId = 1
+@alertId = 1
 
 
-### health
-GET {{baseUrl}}/health
+# ============================================================================
+# 1. Autenticação
+# ============================================================================
 
-
-### ---------- readings ----------
-
-### cria leitura (201)
-POST {{baseUrl}}/readings
-Content-Type: application/json
-
-{
-  "sensorId": 1,
-  "value": 72.5
-}
-
-### cria leitura com data (201)
-POST {{baseUrl}}/readings
-Content-Type: application/json
-
-{
-  "sensorId": 1,
-  "value": 95,
-  "readAt": "2026-11-04T10:00:00Z"
-}
-
-### erro: value não é número (400)
-POST {{baseUrl}}/readings
-Content-Type: application/json
-
-{
-  "sensorId": 1,
-  "value": "abc"
-}
-
-### erro: sensor não existe (404)
-POST {{baseUrl}}/readings
-Content-Type: application/json
-
-{
-  "sensorId": 999,
-  "value": 1
-}
-
-### erro: JSON quebrado (400)
-POST {{baseUrl}}/readings
-Content-Type: application/json
-
-{ "sensorId": 1,
-
-### lista leituras de um sensor
-GET {{baseUrl}}/readings?sensorId=1&limit=10
-
-### lista leituras num período
-GET {{baseUrl}}/readings?sensorId=1&from=2026-11-01T00:00:00Z&to=2026-11-05T00:00:00Z
-
-### erro: sem sensorId (400)
-GET {{baseUrl}}/readings
-
-### erro: from depois de to (400)
-GET {{baseUrl}}/readings?sensorId=1&from=2026-11-05T00:00:00Z&to=2026-11-01T00:00:00Z
-
-### erro: sensor não existe (404)
-GET {{baseUrl}}/readings?sensorId=999
-
-
-### ---------- machines ----------
-
-### lista máquinas
-GET {{baseUrl}}/machines
-
-### detalhe da máquina 1
-GET {{baseUrl}}/machines/1
-
-### erro: máquina não existe (404)
-GET {{baseUrl}}/machines/999
-
-### erro: id inválido (400)
-GET {{baseUrl}}/machines/abc
-
-### troca o status da máquina (200)
-PATCH {{baseUrl}}/machines/1/status
-Content-Type: application/json
-
-{
-  "status": "maintenance"
-}
-
-### erro: status inválido (400)
-PATCH {{baseUrl}}/machines/1/status
-Content-Type: application/json
-
-{
-  "status": "quebrada"
-}
-
-### erro: máquina não existe (404)
-PATCH {{baseUrl}}/machines/999/status
-Content-Type: application/json
-
-{
-  "status": "running"
-}
-
-### ---------- alerts ----------
-
-### lista todos
-GET {{baseUrl}}/alerts
-
-### só os abertos
-GET {{baseUrl}}/alerts?status=open&limit=20
-
-### só os reconhecidos
-GET {{baseUrl}}/alerts?status=acknowledged
-
-### erro: status inválido (400)
-GET {{baseUrl}}/alerts?status=foo
-
-### reconhece o alerta 1 (pode repetir, a data original não muda)
-PATCH {{baseUrl}}/alerts/1/ack
-
-### erro: alerta não existe (404)
-PATCH {{baseUrl}}/alerts/999/ack
-
-### erro: id inválido (400)
-PATCH {{baseUrl}}/alerts/abc/ack
-
-### cria alerta (201) — use ruleId/readingId que existam no seu banco
-POST {{baseUrl}}/alerts
-Content-Type: application/json
-
-{
-  "ruleId": 1,
-  "readingId": 1,
-  "message": "Alerta [WARNING]: temperature > 75 (valor 95.5 °C)"
-}
-
-### erro: regra/leitura não existe (404)
-POST {{baseUrl}}/alerts
-Content-Type: application/json
-
-{
-  "ruleId": 9999,
-  "readingId": 1,
-  "message": "teste"
-}
-
-### erro: alerta duplicado para a mesma regra+leitura (409)
-# (repita o POST acima com o mesmo ruleId+readingId)
-
-### ---------- rota que não existe ----------
-
-### (404)
-GET {{baseUrl}}/nada
-
-
-### ---------- auth ----------
-
-### login (200)
+### login -> 200 (devolve o token JWT)
 # @name login
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@monitoramento.local",
-  "password": "admin123"
+  "email": "{{email}}",
+  "password": "{{password}}"
 }
 
-### login inválido (401)
+###
+# O token da resposta acima. Rode o login antes das demais requisições.
+@token = {{login.response.body.$.token}}
+
+### erro: senha errada -> 401
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@monitoramento.local",
-  "password": "errada"
+  "email": "{{email}}",
+  "password": "senha-errada"
 }
 
-### login body inválido (400)
+### erro: corpo inválido -> 400
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -189,17 +66,219 @@ Content-Type: application/json
   "password": ""
 }
 
-@baseUrl = http://localhost:3000
-@token = COLE_AQUI_O_TOKEN_DO_LOGIN
-@serviceKey = COLE_AQUI_O_SERVICE_API_KEY
+### erro: rota protegida sem token -> 401
+GET {{baseUrl}}/machines
 
-### ---------- auth ----------
-# (login já adicionado na 7.4) — copie o token da resposta para @token
+### erro: token inválido -> 401
+GET {{baseUrl}}/machines
+Authorization: Bearer token-invalido
 
-### máquinas (com JWT)
+### com chave de serviço (como o simulador e o n8n) -> 200
+GET {{baseUrl}}/machines
+X-API-Key: {{serviceKey}}
+
+
+# ============================================================================
+# 2. Saúde
+# ============================================================================
+
+### health (pública) -> 200
+GET {{baseUrl}}/health
+
+
+# ============================================================================
+# 3. Máquinas
+# ============================================================================
+
+### lista as máquinas com o nível de alerta -> 200
 GET {{baseUrl}}/machines
 Authorization: Bearer {{token}}
 
-### máquinas (com chave de serviço, como simulador/n8n)
-GET {{baseUrl}}/machines
-X-API-Key: {{serviceKey}}
+### detalhe de uma máquina e seus sensores -> 200
+GET {{baseUrl}}/machines/{{machineId}}
+Authorization: Bearer {{token}}
+
+### muda o status operacional para manutenção -> 200
+PATCH {{baseUrl}}/machines/{{machineId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "maintenance"
+}
+
+### devolve a máquina para operação -> 200
+PATCH {{baseUrl}}/machines/{{machineId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "running"
+}
+
+### erro: status inválido -> 400
+PATCH {{baseUrl}}/machines/{{machineId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "quebrada"
+}
+
+### erro: id inválido -> 400
+GET {{baseUrl}}/machines/abc
+Authorization: Bearer {{token}}
+
+### erro: máquina não existe -> 404
+GET {{baseUrl}}/machines/999
+Authorization: Bearer {{token}}
+
+
+# ============================================================================
+# 4. Leituras
+# ============================================================================
+
+### registra uma leitura -> 201
+POST {{baseUrl}}/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sensorId": {{sensorId}},
+  "value": 72.5
+}
+
+### registra uma leitura acima do limite (dispara o fluxo de alerta no n8n) -> 201
+POST {{baseUrl}}/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sensorId": {{sensorId}},
+  "value": 95
+}
+
+### registra uma leitura com data própria -> 201
+POST {{baseUrl}}/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sensorId": {{sensorId}},
+  "value": 70,
+  "readAt": "{{$datetime iso8601 -1 h}}"
+}
+
+### lista as últimas leituras de um sensor -> 200
+GET {{baseUrl}}/readings?sensorId={{sensorId}}&limit=10
+Authorization: Bearer {{token}}
+
+### lista as leituras da última hora -> 200
+GET {{baseUrl}}/readings?sensorId={{sensorId}}&from={{$datetime iso8601 -1 h}}&to={{$datetime iso8601}}
+Authorization: Bearer {{token}}
+
+### erro: valor não numérico -> 400
+POST {{baseUrl}}/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sensorId": {{sensorId}},
+  "value": "abc"
+}
+
+### erro: JSON malformado -> 400
+POST {{baseUrl}}/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "sensorId": 1,
+
+### erro: sensor não existe -> 404
+POST {{baseUrl}}/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sensorId": 999,
+  "value": 1
+}
+
+### erro: listagem sem sensorId -> 400
+GET {{baseUrl}}/readings
+Authorization: Bearer {{token}}
+
+### erro: período invertido (from depois de to) -> 400
+GET {{baseUrl}}/readings?sensorId={{sensorId}}&from={{$datetime iso8601}}&to={{$datetime iso8601 -1 d}}
+Authorization: Bearer {{token}}
+
+
+# ============================================================================
+# 5. Alertas
+# ============================================================================
+
+### lista todos os alertas -> 200
+GET {{baseUrl}}/alerts
+Authorization: Bearer {{token}}
+
+### lista só os abertos -> 200
+GET {{baseUrl}}/alerts?status=open&limit=20
+Authorization: Bearer {{token}}
+
+### lista só os reconhecidos -> 200
+GET {{baseUrl}}/alerts?status=acknowledged
+Authorization: Bearer {{token}}
+
+### reconhece um alerta -> 200 (repetir não muda a data original)
+PATCH {{baseUrl}}/alerts/{{alertId}}/ack
+Authorization: Bearer {{token}}
+
+### cria um alerta (usado pelo n8n) -> 201
+# A regra precisa ser do mesmo sensor da leitura. Use ids que existam no banco.
+POST {{baseUrl}}/alerts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ruleId": {{ruleId}},
+  "readingId": {{readingId}},
+  "message": "Alerta [WARNING]: temperature > 75 (valor 95.5 °C)"
+}
+
+### erro: mesma regra e leitura de novo -> 409 (ALERT_ALREADY_EXISTS)
+# Repita a requisição anterior sem mudar nada.
+
+### erro: regra ou leitura inexistente -> 404
+POST {{baseUrl}}/alerts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ruleId": 9999,
+  "readingId": {{readingId}},
+  "message": "teste"
+}
+
+### erro: regra de outro sensor -> 422 (RULE_READING_MISMATCH)
+# Troque @ruleId por uma regra que pertença a outro sensor que não o da leitura.
+
+### erro: status de filtro inválido -> 400
+GET {{baseUrl}}/alerts?status=foo
+Authorization: Bearer {{token}}
+
+### erro: alerta não existe -> 404
+PATCH {{baseUrl}}/alerts/999/ack
+Authorization: Bearer {{token}}
+
+### erro: id inválido -> 400
+PATCH {{baseUrl}}/alerts/abc/ack
+Authorization: Bearer {{token}}
+
+
+# ============================================================================
+# 6. Rota inexistente
+# ============================================================================
+
+### -> 404 (ROUTE_NOT_FOUND)
+GET {{baseUrl}}/nada
+Authorization: Bearer {{token}}
