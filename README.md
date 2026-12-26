@@ -285,15 +285,17 @@ Duas restrições que importam: `UNIQUE (rule_id, reading_id)` em `alerts` imped
 ## Estrutura do repositório
 
 ```
-.
 ├── api/           # API Node + TypeScript (Dockerfile e testes)
 ├── dashboard/     # Painel React (Dockerfile + Nginx)
 ├── simulator/     # Simulador Python (Dockerfile e config.json)
 ├── sql/           # Esquema, dados iniciais, usuários e consultas de estudo
 ├── n8n/           # Fluxo exportado, sem credenciais
 ├── docs/          # Documentação do n8n e imagens do README
+├── .env.example
+├── .gitignore
 ├── docker-compose.yml
-└── .env.example
+├── LICENSE
+└── README.md
 ```
 
 ## Autor
